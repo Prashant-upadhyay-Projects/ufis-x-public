@@ -1,0 +1,35 @@
+# Environment
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Data (large files - keep structure via .gitkeep)
+data/raw/*
+data/processed/*
+data/features/*
+data/embeddings/*
+!data/**/.gitkeep
+
+# Artifacts
+artifacts/
+mlruns/
+logs/
+*.db
+*.sqlite
+
+# IDEs
+.vscode/
+.idea/
+.DS_Store
+
+# Reports built artifacts
+reports/*.pdf
+reports/*.html
+!reports/templates/

@@ -1,0 +1,87 @@
+# UFIS-X Dual-Lane — Tunables
+# ---------------------------
+# Every constant the IFL engines and ACL use is exposed here. The defaults
+# baked into the Python classes match these values; this file is the
+# single source of truth for deploy-time overrides.
+
+narrative_drift:
+  min_df: 1
+  max_df: 0.95
+  ngram_range: [1, 2]
+  max_features: 5000
+
+executive_confidence:
+  confidence_scale: 50.0       # density coefficient for confidence lexicon
+  hedging_scale: 40.0
+  guidance_scale: 80.0          # guidance-withdrawal hits are rare; boost them
+  macro_scale: 40.0
+  defensive_scale: 40.0
+  hesitation_scale: 80.0
+  sentence_stability_reference: 0.05   # stdev mapping to "fully unstable"
+
+narrative_cohesion:
+  min_df: 1
+  max_df: 1.0                   # MUST be 1.0 — cohesion measures shared vocab
+  ngram_range: [1, 2]
+  panic_scale: 50.0
+  fragmentation_reference: 0.25
+
+contradiction:
+  min_df: 1
+  max_df: 1.0
+  ngram_range: [1, 2]
+  macro_conflict_scale: 100.0
+  uncertainty_spread_scale: 100.0
+
+macro_surprise:
+  composite_scale: 0.6          # sigmoid steepness for composite surprise
+  policy_scale: 1.0
+  revision_reference: 0.5       # |revision| mapping to "fully stressful"
+  default_consensus_std_fraction: 0.05
+
+information_decay:
+  half_life_days: 180
+  source_quality:
+    sec_edgar: 1.00
+    central_bank: 1.00
+    earnings_call: 0.95
+    analyst_report: 0.85
+    reuters: 0.85
+    ft: 0.85
+    bloomberg: 0.85
+    wsj: 0.80
+    press_release: 0.75
+    twitter: 0.40
+    x: 0.40
+    reddit: 0.35
+    blog: 0.30
+    unknown: 0.50
+
+acl:
+  base_macro_tightening:
+    carry_on: 0.00
+    carry_stress: 0.05
+    carry_unwind: 0.10
+    fiscal_crisis: 0.15
+  friction_tightening_weight: 0.10
+  divergence_trust_penalty: 0.50
+  confidence_penalty_weight: 0.30
+  surprise_alert_threshold: 0.70
+
+ingestion:
+  unstructured:
+    same_window_days: 14         # cohesion-window definition
+    folder_to_camp:
+      sample_filings: institutional
+      sample_calls: institutional
+      sample_news: media
+      sample_social: retail
+      sample_retail: retail
+    folder_to_source:
+      sample_filings: sec_edgar
+      sample_calls: earnings_call
+      sample_news: reuters
+      sample_social: reddit
+      sample_retail: reddit
+  structured:
+    mode: offline                # 'offline' (CSV) or 'live' (v4 macro adapters)

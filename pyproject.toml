@@ -1,0 +1,73 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ufis-x"
+version = "4.0.0+public"
+description = "Macro-regime intelligence for front-office decision support (public build)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "PolyForm-Noncommercial-1.0.0"}
+authors = [{name = "Prashant Upadhyay"}]
+keywords = ["finance", "macro", "regime-detection", "portfolio", "narrative-analysis"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: Other/Proprietary License",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial",
+]
+
+# Kept deliberately minimal, and matched to what the code actually imports.
+# Optional dependencies are all imported inside guarded blocks with working
+# fallbacks — see requirements.txt for the tiering and what degrades without
+# each one.
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.0",
+    "pydantic>=2.0",
+    "pyyaml>=6.0",
+    "scikit-learn>=1.4",
+    "scipy>=1.11",
+    "yfinance>=0.2.40",
+    "fredapi>=0.5.2",
+]
+
+[project.optional-dependencies]
+# Experiment tracking and drift reporting. Both guarded; the governance layer
+# logs an INFO-level fallback and carries on without them.
+governance = [
+    "mlflow>=2.9",
+    "evidently>=0.4",
+]
+dev = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "ruff>=0.1",
+    "mypy>=1.5",
+]
+
+[project.scripts]
+# The daily product path. `src.main` (the v4 phase platform) is not part of
+# the public build, so it is not exposed here.
+ufis = "src.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-q --tb=short"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+ignore = ["E501"]

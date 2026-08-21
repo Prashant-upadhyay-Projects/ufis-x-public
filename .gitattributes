@@ -1,0 +1,49 @@
+# Normalise line endings. Authored on Windows, run on Windows and Linux —
+# without this the first checkout on either platform rewrites every file and
+# buries real changes under whitespace churn.
+* text=auto eol=lf
+
+# Windows-only scripts must keep CRLF or cmd.exe mis-parses them.
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
+
+# Explicit text types.
+*.py    text diff=python
+*.md    text diff=markdown
+*.txt   text
+*.csv   text
+*.json  text
+*.yaml  text
+*.yml   text
+*.toml  text
+*.cfg   text
+*.ini   text
+*.html  text diff=html
+Dockerfile text
+
+# Binary types — never diffed, never line-ending-converted. None are tracked
+# today; these guard against a future image or model file being corrupted by
+# the eol=lf rule above.
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.ico    binary
+*.pdf    binary
+*.parquet binary
+*.db     binary
+*.sqlite binary
+*.joblib binary
+*.pkl    binary
+*.npy    binary
+*.npz    binary
+*.woff   binary
+*.woff2  binary
+*.zip    binary
+
+# Generated artefacts — excluded from language statistics and collapsed in
+# diffs. The HTML visuals are emitted by tools/generate_visuals.py and must
+# never be hand-edited; marking them generated makes an accidental manual
+# edit visible in review rather than silent.
+docs/*.html linguist-generated=true

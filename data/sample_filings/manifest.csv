@@ -1,0 +1,3 @@
+filename,timestamp,camp,source,regime
+ABC_10Q_2024Q1.txt,2024-04-30,institutional,sec_edgar,carry_on
+ABC_10Q_2024Q3.txt,2024-10-31,institutional,sec_edgar,carry_unwind

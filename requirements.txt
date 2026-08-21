@@ -1,0 +1,48 @@
+# =============================================================================
+# UFIS-X (public build) — dependencies
+# =============================================================================
+# Install everything below and the full test suite passes:
+#
+#     pip install -r requirements.txt && pytest tests/ -q
+#
+# The tiers are not decoration. Every optional dependency is imported inside a
+# guarded block with a working fallback, so the pipeline degrades rather than
+# crashes when one is absent — and it says so in the logs when it does. That
+# property is deliberate: a research system that dies on a missing wheel is one
+# you stop running, and a system you stop running tells you nothing.
+# =============================================================================
+
+# -- CORE — genuinely required. Nothing runs without these. ------------------
+numpy>=1.26
+pandas>=2.0
+pydantic>=2.0
+pyyaml>=6.0
+
+# -- ANALYSIS — required for the backtests, drift tests and the test suite ---
+# scipy is guarded (drift falls back to a simpler divergence test without it);
+# scikit-learn is imported inside the backtest functions that need it.
+scikit-learn>=1.4
+scipy>=1.11
+
+# -- LIVE DATA — guarded. Without these, or without a FRED key, the system ---
+# falls back to synthetic series and labels them as fabricated in the logs and
+# in the briefing's provenance line. It will not present synthetic data as a
+# measurement. `python -m src --mode snapshot` needs neither.
+yfinance>=0.2.40
+fredapi>=0.5.2
+
+# -- TESTING ----------------------------------------------------------------
+pytest>=7.4
+pytest-cov>=4.1
+
+# =============================================================================
+# OPTIONAL — install only if you want the corresponding surface.
+# =============================================================================
+# Experiment tracking and drift reporting (both guarded; the governance layer
+# logs an INFO-level fallback and carries on without them):
+#   mlflow>=2.9
+#   evidently>=0.4
+#
+# Statistical regime models (HMM / Bayesian alternatives to the threshold
+# classifier — not used by the shipped classifier):
+#   statsmodels>=0.14

@@ -1,0 +1,19 @@
+[SYNTHETIC-FIXTURE] Generated test data authored for this repository. Not a real publication, not real user posts, and not affiliated with, endorsed by, or sourced from any organisation named below. See data/README.md.
+
+ABC Industries 10-Q Q3 2024 — Risk Factors and MD&A Excerpts
+
+Item 1A. Risk Factors
+
+We have identified several risk factors that may materially affect our business operations, financial condition, and results of operations. These include, but are not limited to:
+
+Macroeconomic conditions: Recent volatility in global financial markets, including significant movements in foreign exchange rates and elevated interest rate uncertainty, has created a more challenging operating environment. A continuation or worsening of these conditions could adversely affect customer demand, our cost of capital, and our ability to refinance existing indebtedness on favorable terms.
+
+Refinancing risk: We have approximately 1.2 billion of debt maturing in 2026. While we have begun preliminary discussions with our banking partners regarding refinancing, there can be no assurance that we will be able to refinance these maturities on terms acceptable to us, or at all. A failure to refinance on favorable terms could materially impact our liquidity and operating flexibility.
+
+Currency risk: A substantial portion of our revenue is denominated in non-USD currencies. Recent yen volatility has had a meaningful and somewhat unpredictable impact on our reported results. We may not be able to hedge all exposures effectively.
+
+Item 2. MD&A
+
+Liquidity and Capital Resources: As of quarter end, we had 850 million of cash and cash equivalents, supplemented by an undrawn 500 million revolving credit facility. Subsequent to quarter end, we drew 200 million on our revolver as a precautionary measure given current market conditions.
+
+Net leverage rose to 2.8x in the quarter, compared to 2.1x a year ago. While we remain within our covenant levels, the increase reflects both EBITDA softening and our recent revolver draw.

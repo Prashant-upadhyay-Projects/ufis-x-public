@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UFIS — full system blueprint</title>
+<style>
+  :root{ --bg:#faf9f6; --text:#1a1a18; --text2:#605f59; --text3:#9a988f;
+         --border:rgba(0,0,0,0.12); --chip:#f1efe8; }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1a1916; --text:#ecebe3; --text2:#a9a79e; --text3:#76746c;
+           --border:rgba(255,255,255,0.15); --chip:#26241f; } }
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 22px 60px}
+  h1{font-size:22px;font-weight:500;margin:0 0 4px}
+  h2{font-size:18px;font-weight:500;margin:34px 0 2px;padding-top:18px;
+     border-top:0.5px solid var(--border)}
+  h2.master{border-top:2px solid var(--text3)}
+  .cap{font-size:13px;color:var(--text2);margin:0 0 10px}
+  .lead{font-size:13.5px;color:var(--text2);margin:0 0 12px}
+  .tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 9px;
+    border-radius:7px;background:var(--chip);color:var(--text2);margin-left:8px;vertical-align:2px}
+  .legend{font-size:12.5px;color:var(--text2);line-height:1.8;
+    border-bottom:0.5px solid var(--border);padding-bottom:14px;margin-bottom:6px}
+  .gen{font-size:12px;color:var(--text3);margin-top:36px;padding-top:12px;
+    border-top:0.5px solid var(--border)}
+  code{background:var(--chip);padding:1px 5px;border-radius:4px;font-size:12px}
+  .mermaid{font-size:14px;margin:6px 0 4px}
+</style></head><body><div class="wrap">
+
+<h1>UFIS — full system blueprint</h1><p class='cap'>each layer zoomed with its internals · solid = built · dashed amber = open gateway · dashed grey = built, measured, deliberately off</p>
+<div class="legend">
+  Shapes — <code>&#9109;</code> data store · <code>&#9186;</code> process ·
+  <code>&#11040;</code> engine/model · <code>&#9671;</code> decision ·
+  <code>&#9634;</code> state object · <code>&#9707;</code> output ·
+  <code>&#9187;</code> dashed = open gateway<br>
+  Colours — grey data/governance · blue numerical · purple narrative ·
+  teal fusion · green product · pink memory<br>
+  Status — solid = built and live · <b>amber dashed = genuinely unbuilt</b> ·
+  <b>grey dashed = built and measured, deliberately switched off</b>
+</div>
+<h2>Layer 0 · market profiles</h2>
+<p class='lead'>the single binding point — engine stays generic</p>
+<pre class="mermaid">
+flowchart TD
+
+  classDef src fill:#f1efe8,stroke:#9a988f,color:#2c2c2a;
+  classDef num fill:#e6f1fb,stroke:#185fa5,color:#0c447c;
+  classDef narr fill:#eeedfe,stroke:#534ab7,color:#3c3489;
+  classDef fuse fill:#e1f5ee,stroke:#0f6e56,color:#085041;
+  classDef prod fill:#eaf3de,stroke:#3b6d11,color:#27500a;
+  classDef gov fill:#f1efe8,stroke:#9a988f,color:#444441;
+  classDef mem fill:#fbeaf0,stroke:#d4537e,color:#72243e;
+  classDef open fill:#faeeda,stroke:#854f0b,color:#633806,stroke-dasharray:5 4;
+  classDef gated fill:#eeeeec,stroke:#6b6b66,color:#3f3f3b,stroke-dasharray:2 3;
+  subgraph Lmarkets["0 · market profiles"]
+    PROFILE(["MarketProfile · instruments, thresholds, pillars, canon, hedge factor"])
+    MJAPAN["japan · absolute thresholds (preserved, STALE)"]
+    MUK["uk · rolling-percentile thresholds (calibrated)"]
+    MFRAME{{"generic macro frame + long-rate de-staling"}}
+    SEVERITY{"severity 0–3 ↔ display ladder"}
+    CONTAGION[/"cross-market contagion · Japan into UK"/]
+  end
+  PROFILE --> MJAPAN
+  PROFILE --> MUK
+  MJAPAN --> MFRAME
+  MUK --> MFRAME
+  PROFILE --> SEVERITY
+  CONTAGION -.-> MUK
+  class PROFILE fuse;
+  class MJAPAN fuse;
+  class MUK fuse;
+  class MFRAME fuse;
+  class SEVERITY fuse;
+  class CONTAGION gated;
+</pre>
+<h2>Layer 1 · live data sources</h2>
+<p class='lead'>real feeds; validation paths refuse synthetic data</p>
+<pre class="mermaid">
+flowchart TD
+
+  classDef src fill:#f1efe8,stroke:#9a988f,color:#2c2c2a;
+  classDef num fill:#e6f1fb,stroke:#185fa5,color:#0c447c;
+  classDef narr fill:#eeedfe,stroke:#534ab7,color:#3c3489;
+  classDef fuse fill:#e1f5ee,stroke:#0f6e56,color:#085041;
+  classDef prod fill:#eaf3de,stroke:#3b6d11,color:#27500a;
+  classDef gov fill:#f1efe8,stroke:#9a988f,color:#444441;
+  classDef mem fill:#fbeaf0,stroke:#d4537e,color:#72243e;
+  classDef open fill:#faeeda,stroke:#854f0b,color:#633806,stroke-dasharray:5 4;
+  classDef gated fill:#eeeeec,stroke:#6b6b66,color:#3f3f3b,stroke-dasharray:2 3;
+  subgraph Ldata["1 · live data sources"]
+    FRED[("FRED · rates, VIX, releases, SONIA")]
+    YF[("yfinance · FX, equities, bond ETFs")]
+    RSS[("free RSS · media, institutional, retail")]
+    PROV{"provenance guard · refuses to fabricate"}
+  end
+  FRED --> PROV
+  YF --> PROV
+  class FRED src;
+  class YF src;
+  class RSS src;
+  class PROV src;
+</pre>
+<h2>Layer 2 · ingestion and features</h2>
+<p class='lead'>de-staling and the walk-forward discipline</p>
+<pre class="mermaid">
+flowchart TD
+
+  classDef src fill:#f1efe8,stroke:#9a988f,color:#2c2c2a;
+  classDef num fill:#e6f1fb,stroke:#185fa5,color:#0c447c;
+  classDef narr fill:#eeedfe,stroke:#534ab7,color:#3c3489;
+  classDef fuse fill:#e1f5ee,stroke:#0f6e56,color:#085041;
+  classDef prod fill:#eaf3de,stroke:#3b6d11,color:#27500a;
+  classDef gov fill:#f1efe8,stroke:#9a988f,color:#444441;
+  classDef mem fill:#fbeaf0,stroke:#d4537e,color:#72243e;
+  classDef open fill:#faeeda,stroke:#854f0b,color:#633806,stroke-dasharray:5 4;
+  classDef gated fill:#eeeeec,stroke:#6b6b66,color:#3f3f3b,stroke-dasharray:2 3;
+  subgraph Lingest["2 · ingestion and features"]
+    SP["structured pipe · macro frame, stress indicators"]
+    DESTALE{{"long-rate de-staling · OECD anchor + ETF nowcast"}}
+    GUARD{"correlation guard · fall back if proxy misbehaves"}
+    WF{"walk-forward mode · trailing-only fits, no back-fill"}
+    UP["unstructured pipe · corpus, camp split"]
+    RTJGB[/"real-time JGB futures feed"/]
+  end
+  DESTALE --> GUARD
+  GUARD --> SP
+  RTJGB -.-> DESTALE
+  WF --> DESTALE
+  class SP num;
+  class DESTALE num;
+  class GUARD num;
+  class WF num;
+  class UP num;
+  class RTJGB open;
+</pre>
+<h2>Layer 3a · numerical brain</h2>
+<p class='lead'>corroboration-gated regime classifier</p>
+<pre class="mermaid">
+flowchart TD
+
+  classDef src fill:#f1efe8,stroke:#9a988f,color:#2c2c2a;
+  classDef num fill:#e6f1fb,stroke:#185fa5,color:#0c447c;
+  classDef narr fill:#eeedfe,stroke:#534ab7,color:#3c3489;
+  classDef fuse fill:#e1f5ee,stroke:#0f6e56,color:#085041;
+  classDef prod fill:#eaf3de,stroke:#3b6d11,color:#27500a;
+  classDef gov fill:#f1efe8,stroke:#9a988f,color:#444441;
+  classDef mem fill:#fbeaf0,stroke:#d4537e,color:#72243e;
+  classDef open fill:#faeeda,stroke:#854f0b,color:#633806,stroke-dasharray:5 4;
+  classDef gated fill:#eeeeec,stroke:#6b6b66,color:#3f3f3b,stroke-dasharray:2 3;
+  subgraph Lnumbrain["3a · numerical brain"]
+    CLS{"regime classifier · corroboration-gated waterfall"}
+    THR{{"thresholds · absolute (japan) | rolling percentile (uk)"}}
+    MS(["MacroState · regime, confidence, stress"])
+    MM[/"further markets · US, EU, EM"/]
+  end
+  CLS --> MS
+  THR --> CLS
+  MM -.-> CLS
+  class CLS num;
+  class THR num;
+  class MS num;
+  class MM open;
+</pre>
+<h2>Layer 3b · narrative brain</h2>
+<p class='lead'>six information-friction engines</p>
+<pre class="mermaid">
+flowchart TD
+
+  classDef src fill:#f1efe8,stroke:#9a988f,color:#2c2c2a;
+  classDef num fill:#e6f1fb,stroke:#185fa5,color:#0c447c;
+  classDef narr fill:#eeedfe,stroke:#534ab7,color:#3c3489;
+  classDef fuse fill:#e1f5ee,stroke:#0f6e56,color:#085041;
+  classDef prod fill:#eaf3de,stroke:#3b6d11,color:#27500a;
+  classDef gov fill:#f1efe8,stroke:#9a988f,color:#444441;
+  classDef mem fill:#fbeaf0,stroke:#d4537e,color:#72243e;
+  classDef open fill:#faeeda,stroke:#854f0b,color:#633806,stroke-dasharray:5 4;
+  classDef gated fill:#eeeeec,stroke:#6b6b66,color:#3f3f3b,stroke-dasharray:2 3;
+  subgraph Lnarrbrain["3b · narrative brain"]
+    E1{{"1 drift"}}
+    E2{{"2 exec confidence"}}
+    E3{{"3 cohesion"}}
+    E4{{"4 contradiction"}}
+    E5{{"5 macro surprise"}}
+    E6{{"6 information decay"}}
+    IFL(["IFLState · friction, alignment, macro-stress"])
+    FB[/"FinBERT / LLM deepen · costed but a no-op hook"/]
+  end
+  E1 --> IFL
+  E2 --> IFL
+  E3 --> IFL
+  E4 --> IFL
+  E5 --> IFL
+  E6 --> IFL
+  FB -.-> IFL
+  class E1 narr;
+  class E2 narr;
+  class E3 narr;
+  class E4 narr;
+  class E5 narr;
+  class E6 narr;
+  class IFL narr;
+  class FB open;
+</pre>
+<h2>Layer 4 · fusion and governance</h2>
+<p class='lead'>the only point where the brains meet</p>
+<pre class="mermaid">
+flowchart TD
+
+  classDef src fill:#f1efe8,stroke:#9a988f,color:#2c2c2a;
+  classDef num fill:#e6f1fb,stroke:#185fa5,color:#0c447c;
+  classDef narr fill:#eeedfe,stroke:#534ab7,color:#3c3489;
+  classDef fuse fill:#e1f5ee,stroke:#0f6e56,color:#085041;
+  classDef prod fill:#eaf3de,stroke:#3b6d11,color:#27500a;
+  classDef gov fill:#f1efe8,stroke:#9a988f,color:#444441;
+  classDef mem fill:#fbeaf0,stroke:#d4537e,color:#72243e;
+  classDef open fill:#faeeda,stroke:#854f0b,color:#633806,stroke-dasharray:5 4;
+  classDef gated fill:#eeeeec,stroke:#6b6b66,color:#3f3f3b,stroke-dasharray:2 3;
+  subgraph Lfusion["4 · fusion and governance"]
+    ACL{"adaptive context layer · nudge + tightening"}
+    ADJ(["ACLAdjustments · fused regime + rationale"])
+    TEMPO{"Tempo governor · tier, lane gating, budget"}
+    LW[/"learned weights / attention layer"/]
+  end
+  TEMPO --> ACL
+  ACL --> ADJ
+  LW -.-> ACL
+  class ACL fuse;
+  class ADJ fuse;
+  class TEMPO fuse;
+  class LW open;
+</pre>
+<h2>Layer 5 · product surface</h2>
+<p class='lead'>five per-market pillars to a sized, hedged book</p>
+<pre class="mermaid">
+flowchart TD
+
+  classDef src fill:#f1efe8,stroke:#9a988f,color:#2c2c2a;
+  classDef num fill:#e6f1fb,stroke:#185fa5,color:#0c447c;
+  classDef narr fill:#eeedfe,stroke:#534ab7,color:#3c3489;
+  classDef fuse fill:#e1f5ee,stroke:#0f6e56,color:#085041;
+  classDef prod fill:#eaf3de,stroke:#3b6d11,color:#27500a;
+  classDef gov fill:#f1efe8,stroke:#9a988f,color:#444441;
+  classDef mem fill:#fbeaf0,stroke:#d4537e,color:#72243e;
+  classDef open fill:#faeeda,stroke:#854f0b,color:#633806,stroke-dasharray:5 4;
+  classDef gated fill:#eeeeec,stroke:#6b6b66,color:#3f3f3b,stroke-dasharray:2 3;
+  subgraph Lproduct["5 · product surface"]
+    IE[["investment engine · 5 pillars from the active profile"]]
+    TERM[["terminal call · signals, conviction, alerts"]]
+    SIZE{{"position sizing · vol target x regime x concentration"}}
+    OVERLAY{{"portfolio overlay · home-risk beta to hedge trades"}}
+    SIZED[["sized book · weights, notionals, hedge"]]
+  end
+  IE --> TERM
+  TERM --> SIZE
+  SIZE --> SIZED
+  OVERLAY --> SIZED
+  class IE prod;
+  class TERM prod;
+  class SIZE prod;
+  class OVERLAY prod;
+  class SIZED prod;
+</pre>
+<h2>Layer 6 · learning and governance</h2>
+<p class='lead'>outcomes become evidence</p>
+<pre class="mermaid">
+flowchart TD
+
+  classDef src fill:#f1efe8,stroke:#9a988f,color:#2c2c2a;
+  classDef num fill:#e6f1fb,stroke:#185fa5,color:#0c447c;
+  classDef narr fill:#eeedfe,stroke:#534ab7,color:#3c3489;
+  classDef fuse fill:#e1f5ee,stroke:#0f6e56,color:#085041;
+  classDef prod fill:#eaf3de,stroke:#3b6d11,color:#27500a;
+  classDef gov fill:#f1efe8,stroke:#9a988f,color:#444441;
+  classDef mem fill:#fbeaf0,stroke:#d4537e,color:#72243e;
+  classDef open fill:#faeeda,stroke:#854f0b,color:#633806,stroke-dasharray:5 4;
+  classDef gated fill:#eeeeec,stroke:#6b6b66,color:#3f3f3b,stroke-dasharray:2 3;
+  subgraph Llearn["6 · learning and governance"]
+    BT["returns backtest · regime to positions to PnL"]
+    AB["thesis A/B · decision flips"]
+    AUD[("audit trail · SQLite rows, run manifests, logs")]
+    RATCHET[("ratchet ledgers · memory + AlphaSphere x2")]
+    CRED[/"real credit backtest · pre-wired, unfed"/]
+    SCHED{{"scheduled monitoring · drift, thresholds, calibration (per market)"}}
+    DPROV{{"data provenance audit · every series real, in range, current"}}
+  end
+  BT --> AUD
+  AB --> AUD
+  AUD --> RATCHET
+  CRED -.-> BT
+  SCHED --> AUD
+  DPROV --> AUD
+  class BT gov;
+  class AB gov;
+  class AUD gov;
+  class RATCHET gov;
+  class CRED open;
+  class SCHED gov;
+  class DPROV gov;
+</pre>
+<h2>Layer 7 · agent memory layer</h2>
+<p class='lead'>built — geometry admitted as a risk lens only</p>
+<pre class="mermaid">
+flowchart TD
+
+  classDef src fill:#f1efe8,stroke:#9a988f,color:#2c2c2a;
+  classDef num fill:#e6f1fb,stroke:#185fa5,color:#0c447c;
+  classDef narr fill:#eeedfe,stroke:#534ab7,color:#3c3489;
+  classDef fuse fill:#e1f5ee,stroke:#0f6e56,color:#085041;
+  classDef prod fill:#eaf3de,stroke:#3b6d11,color:#27500a;
+  classDef gov fill:#f1efe8,stroke:#9a988f,color:#444441;
+  classDef mem fill:#fbeaf0,stroke:#d4537e,color:#72243e;
+  classDef open fill:#faeeda,stroke:#854f0b,color:#633806,stroke-dasharray:5 4;
+  classDef gated fill:#eeeeec,stroke:#6b6b66,color:#3f3f3b,stroke-dasharray:2 3;
+  subgraph Lmemory["7 · agent memory layer"]
+    EP(["regime episode · state + decision + outcome"])
+    MEMSTORE[("memory store · core / mid / outer tiers")]
+    REC{{"recall · similarity x adjacency x recency x outcome"}}
+    CONC{{"concentration risk · effective bets (validated H4)"}}
+    EVICT["evict to recipe + reconstruct"]
+  end
+  EP --> MEMSTORE
+  MEMSTORE --> REC
+  REC --> EP
+  CONC --> EP
+  MEMSTORE --> EVICT
+  EVICT --> MEMSTORE
+  class EP mem;
+  class MEMSTORE mem;
+  class REC mem;
+  class CONC mem;
+  class EVICT mem;
+</pre>
+<h2 class='master'>Master blueprint — every layer connected</h2>
+<p class='lead'>The whole system end-to-end, including the learning loop and the memory layer.</p>
+<pre class="mermaid">
+flowchart TD
+
+  classDef src fill:#f1efe8,stroke:#9a988f,color:#2c2c2a;
+  classDef num fill:#e6f1fb,stroke:#185fa5,color:#0c447c;
+  classDef narr fill:#eeedfe,stroke:#534ab7,color:#3c3489;
+  classDef fuse fill:#e1f5ee,stroke:#0f6e56,color:#085041;
+  classDef prod fill:#eaf3de,stroke:#3b6d11,color:#27500a;
+  classDef gov fill:#f1efe8,stroke:#9a988f,color:#444441;
+  classDef mem fill:#fbeaf0,stroke:#d4537e,color:#72243e;
+  classDef open fill:#faeeda,stroke:#854f0b,color:#633806,stroke-dasharray:5 4;
+  classDef gated fill:#eeeeec,stroke:#6b6b66,color:#3f3f3b,stroke-dasharray:2 3;
+  subgraph Mmarkets["0 · market profiles"]
+    PROFILE(["MarketProfile · instruments, thresholds, pillars, canon, hedge factor"])
+    MFRAME{{"generic macro frame + long-rate de-staling"}}
+  end
+  subgraph Mdata["1 · live data sources"]
+    FRED[("FRED · rates, VIX, releases, SONIA")]
+    YF[("yfinance · FX, equities, bond ETFs")]
+    RSS[("free RSS · media, institutional, retail")]
+  end
+  subgraph Mingest["2 · ingestion and features"]
+    SP["structured pipe · macro frame, stress indicators"]
+    DESTALE{{"long-rate de-staling · OECD anchor + ETF nowcast"}}
+    UP["unstructured pipe · corpus, camp split"]
+  end
+  subgraph Mnumbrain["3a · numerical brain"]
+    CLS{"regime classifier · corroboration-gated waterfall"}
+    MS(["MacroState · regime, confidence, stress"])
+  end
+  subgraph Mnarrbrain["3b · narrative brain"]
+    E1{{"1 drift"}}
+    IFL(["IFLState · friction, alignment, macro-stress"])
+  end
+  subgraph Mfusion["4 · fusion and governance"]
+    ACL{"adaptive context layer · nudge + tightening"}
+    ADJ(["ACLAdjustments · fused regime + rationale"])
+  end
+  subgraph Mproduct["5 · product surface"]
+    IE[["investment engine · 5 pillars from the active profile"]]
+    TERM[["terminal call · signals, conviction, alerts"]]
+    SIZE{{"position sizing · vol target x regime x concentration"}}
+    SIZED[["sized book · weights, notionals, hedge"]]
+  end
+  subgraph Mlearn["6 · learning and governance"]
+    BT["returns backtest · regime to positions to PnL"]
+    AB["thesis A/B · decision flips"]
+  end
+  subgraph Mmemory["7 · agent memory layer"]
+    MEMSTORE[("memory store · core / mid / outer tiers")]
+    REC{{"recall · similarity x adjacency x recency x outcome"}}
+    CONC{{"concentration risk · effective bets (validated H4)"}}
+  end
+  PROFILE --> SP
+  MFRAME --> SP
+  FRED --> SP
+  YF --> SP
+  YF --> DESTALE
+  RSS --> UP
+  SP --> CLS
+  UP --> E1
+  MS --> ACL
+  IFL --> ACL
+  ADJ --> IE
+  IE --> TERM
+  TERM --> SIZE
+  SIZE --> SIZED
+  CONC --> SIZE
+  TERM --> BT
+  TERM --> AB
+  TERM --> REC
+  REC --> TERM
+  BT --> MEMSTORE
+  class PROFILE fuse;
+  class MFRAME fuse;
+  class FRED src;
+  class YF src;
+  class RSS src;
+  class SP num;
+  class DESTALE num;
+  class UP num;
+  class CLS num;
+  class MS num;
+  class E1 narr;
+  class IFL narr;
+  class ACL fuse;
+  class ADJ fuse;
+  class IE prod;
+  class TERM prod;
+  class SIZE prod;
+  class SIZED prod;
+  class BT gov;
+  class AB gov;
+  class MEMSTORE mem;
+  class REC mem;
+  class CONC mem;
+</pre>
+
+<p class="gen">Generated from <code>tools/system_map.py</code> on 2026-08-01 by
+<code>python tools/generate_visuals.py</code> — do not hand-edit; change the map and regenerate.
+9 layers · 43 built components · 1 built-but-gated · 5 open gateways.</p>
+<h2>Open gateways</h2><ul style='font-size:13.5px;color:var(--text2);line-height:1.7'><li><b>real-time JGB futures feed</b> — would remove the residual monthly-anchor lag</li><li><b>further markets</b> — the engine is now market-agnostic; a third market is bindings, not rework</li><li><b>FinBERT / LLM deepen</b> — Tempo decides to run it; execution is deferred</li><li><b>learned weights / attention layer</b> — fusion weights are hand-set defaults</li><li><b>real credit backtest</b> — needs a real labelled loan tape</li></ul></div>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default',
+    flowchart: { useMaxWidth: true, htmlLabels: true, nodeSpacing: 40, rankSpacing: 48 } });
+</script></body></html>

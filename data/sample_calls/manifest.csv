@@ -1,0 +1,4 @@
+filename,timestamp,camp,source,regime
+ABC_Q1_2024.txt,2024-04-25,institutional,earnings_call,carry_on
+ABC_Q2_2024.txt,2024-07-31,institutional,earnings_call,carry_stress
+ABC_Q3_2024.txt,2024-10-30,institutional,earnings_call,carry_unwind

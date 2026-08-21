@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UFIS — MVP terminal mockup</title>
+<style>
+  :root{
+    --bg:#faf9f6; --surface:#f1efe8; --card:#ffffff;
+    --border:rgba(0,0,0,0.12); --border2:rgba(0,0,0,0.22);
+    --text:#1a1a18; --text2:#605f59; --text3:#94938c;
+    --warn-bg:#faeeda; --warn-tx:#854f0b;
+    --ok-bg:#eaf3de; --ok-tx:#3b6d11;
+    --bad-bg:#fcebeb; --bad-tx:#a32d2d;
+    --info-bg:#e6f1fb; --info-tx:#185fa5;
+    --track:#e7e5dd;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1a1916; --surface:#26241f; --card:#211f1b;
+      --border:rgba(255,255,255,0.14); --border2:rgba(255,255,255,0.26);
+      --text:#ecebe3; --text2:#a9a79e; --text3:#76746c;
+      --warn-bg:#3a2e12; --warn-tx:#fac775;
+      --ok-bg:#1f2a11; --ok-tx:#c0dd97;
+      --bad-bg:#2e1414; --bad-tx:#f09595;
+      --info-bg:#11233a; --info-tx:#85b7eb;
+      --track:#34322b;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 22px 48px}
+  .cap{font-size:13px;color:var(--text3);margin:0 0 18px}
+  .head{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding-bottom:16px;border-bottom:0.5px solid var(--border);margin-bottom:18px}
+  .pill{font-size:13px;font-weight:500;padding:6px 12px;border-radius:8px;white-space:nowrap}
+  .grid{display:grid;gap:12px}
+  .m4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:18px}
+  .two{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .metric{background:var(--surface);border-radius:8px;padding:14px 16px}
+  .metric .l{font-size:13px;color:var(--text2)}
+  .metric .v{font-size:21px;font-weight:500;margin-top:2px}
+  .metric .s{font-size:12px;color:var(--text2);margin-top:2px}
+  .card{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:18px}
+  .card h2{font-size:16px;font-weight:500;margin:0}
+  .card .sub{font-size:13px;color:var(--text2);margin:2px 0 14px}
+  .sig{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .dir{font-size:11px;font-weight:500;padding:3px 8px;border-radius:8px;min-width:48px;text-align:center}
+  .nm{font-size:14px;width:150px}
+  .bar{flex:1;height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+  .bar>span{display:block;height:100%;border-radius:3px}
+  .cv{font-size:12px;color:var(--text2);width:30px;text-align:right}
+  .note{margin-top:12px;padding:11px 13px;background:var(--surface);border-radius:8px;
+    font-size:13px;color:var(--text2);line-height:1.5}
+  .col h3{font-size:15px;font-weight:500;margin:0 0 12px;display:flex;align-items:center;gap:7px}
+  .li{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;margin-bottom:9px;line-height:1.4}
+  .tick{color:var(--ok-tx);font-weight:600;flex-shrink:0}
+  .gap{display:inline-block;width:13px;height:13px;border:1.5px dashed var(--warn-tx);
+    border-radius:50%;margin-top:3px;flex-shrink:0}
+  .next{margin-top:8px;padding:10px 12px;border:0.5px solid var(--border2);border-radius:8px;
+    font-size:13.5px;font-weight:500;color:var(--info-tx);text-align:center}
+  em{font-style:normal;color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="cap">Mockup · the current system as a product surface — what it shows, and the gaps to a fund tool</p>
+
+  <div class="head">
+    <div>
+      <div style="font-size:16px;font-weight:500">UFIS · Japan regime intelligence</div>
+      <div style="font-size:13px;color:var(--text2)">as-of 12 Jun 2026 · live FRED + yfinance + RSS</div>
+    </div>
+    <span class="pill" style="background:var(--warn-bg);color:var(--warn-tx)">carry_unwind · 0.75</span>
+  </div>
+
+  <div class="grid m4">
+    <div class="metric"><div class="l">Regime</div><div class="v">carry_unwind</div><div class="s">corroborated</div></div>
+    <div class="metric"><div class="l">JGB 10y</div><div class="v">2.58%</div><div class="s" style="color:var(--info-tx)">↑ de-staled · was 2.52%</div></div>
+    <div class="metric"><div class="l">Narrative friction</div><div class="v">0.44</div><div class="s">live RSS</div></div>
+    <div class="metric"><div class="l">Macro stress</div><div class="v">0.43</div><div class="s">FRED surprises</div></div>
+  </div>
+
+  <div class="card">
+    <h2>Today's call — de-risk Japan-funded risk</h2>
+    <div class="sub">stress regime active → favour havens, fade carry-funded beta</div>
+
+    <div class="sig">
+      <span class="dir" style="background:var(--bad-bg);color:var(--bad-tx)">SHORT</span>
+      <span class="nm">EEM · EM equities</span>
+      <div class="bar"><span style="width:97%;background:var(--bad-tx)"></span></div>
+      <span class="cv">0.97</span>
+    </div>
+    <div class="sig">
+      <span class="dir" style="background:var(--ok-bg);color:var(--ok-tx)">LONG</span>
+      <span class="nm">JPY · short USDJPY</span>
+      <div class="bar"><span style="width:97%;background:var(--ok-tx)"></span></div>
+      <span class="cv">0.97</span>
+    </div>
+    <div class="sig">
+      <span class="dir" style="background:var(--ok-bg);color:var(--ok-tx)">LONG</span>
+      <span class="nm">gold · cash</span>
+      <div class="bar"><span style="width:69%;background:var(--ok-tx)"></span></div>
+      <span class="cv">0.69</span>
+    </div>
+    <div class="sig">
+      <span class="dir" style="background:var(--surface);color:var(--text2)">WATCH</span>
+      <span class="nm">Nikkei · epicentre</span>
+      <div class="bar"><span style="width:30%;background:var(--border2)"></span></div>
+      <span class="cv">—</span>
+    </div>
+
+    <div class="note">Scope, from the backtest: a Japan carry-unwind hedge, not all-weather alpha.
+      Nikkei 2008 — de-risk turned −35% into −0.7%; short made +26%. In bull markets it trims
+      drawdown, not returns.</div>
+  </div>
+
+  <div class="grid two">
+    <div class="card col" style="margin-bottom:0">
+      <h3><span class="tick">✓</span> Live today</h3>
+      <div class="li"><span class="tick">✓</span><span>Live data — FRED, yfinance, free RSS, auto-keyed</span></div>
+      <div class="li"><span class="tick">✓</span><span>Real-time JGB de-staling via ETF proxy</span></div>
+      <div class="li"><span class="tick">✓</span><span>Corroboration-gated regime + confidence</span></div>
+      <div class="li"><span class="tick">✓</span><span>5-pillar briefing, alerts, provenance</span></div>
+      <div class="li"><span class="tick">✓</span><span>Returns backtest over any window</span></div>
+      <div class="li" style="margin-bottom:0"><span class="tick">✓</span><span>Audit trail + model cards</span></div>
+    </div>
+    <div class="card col" style="margin-bottom:0">
+      <h3><span style="color:var(--warn-tx)">◎</span> Gaps to a fund tool</h3>
+      <div class="li"><span class="gap"></span><span>Position sizing &amp; risk budgeting (vol-target / Kelly)</span></div>
+      <div class="li"><span class="gap"></span><span>Portfolio overlay — apply to <em>your</em> book</span></div>
+      <div class="li"><span class="gap"></span><span>Multi-market regimes (US / EU / EM), not Japan-only</span></div>
+      <div class="li"><span class="gap"></span><span>Execution, costs, risk limits, monitoring &amp; alerts</span></div>
+      <div class="li"><span class="gap"></span><span>Learned weights &amp; regime-transition probabilities</span></div>
+      <div class="next">Design the agent + memory layer →</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory architecture — spherical mesh canvas</title>
+<style>
+  :root{ --bg:#faf9f6; --text:#1a1a18; --text2:#605f59; --line:#4a4a46; --equator:#00ff00; --mid:#ff0000; --outer:#0000ff; --shell4:#d85a30; }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#141310; --text:#ecebe3; --text2:#a9a79e; --line:#8d8b83; --equator:#00ff00; --mid:#ff0000; --outer:#0000ff; --shell4:#f0997b; }
+  }
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:22px}
+  h1{font-size:19px;font-weight:500;margin:0 0 2px}
+  .cap{font-size:13px;color:var(--text2);margin:0 0 14px}
+  #stage{width:100%;height:74vh;min-height:440px;border-radius:14px;
+    border:0.5px solid rgba(128,128,128,0.25);overflow:hidden}
+  canvas{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Memory architecture — spherical mesh</h1>
+  <p class="cap">drag to rotate · scroll to zoom · shells temporarily coloured pure green / red / blue; connectors blend at the midpoint (yellow, cyan, magenta at the joins), denser toward each end's layer colour</p>
+  <div id="stage"></div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const stage = document.getElementById('stage');
+const css = getComputedStyle(document.documentElement);
+const lineColor = new THREE.Color(css.getPropertyValue('--line').trim());
+const eqColor = new THREE.Color(css.getPropertyValue('--equator').trim());
+const midColor = new THREE.Color(css.getPropertyValue('--mid').trim());
+const outerColor = new THREE.Color(css.getPropertyValue('--outer').trim());
+const shell4Color = new THREE.Color(css.getPropertyValue('--shell4').trim());
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, stage.clientWidth / stage.clientHeight, 0.1, 100);
+camera.position.set(4.2, 2.3, 5.2);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(stage.clientWidth, stage.clientHeight);
+stage.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.enablePan = false;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.6;
+controls.minDistance = 3.6;
+controls.maxDistance = 14;
+
+const SEG = 96;
+
+function makeLoop(points, material) {
+  return new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points), material);
+}
+function makeLine(points, material) {
+  return new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), material);
+}
+
+function makeGlobe(R, meshColor, lineOpacity, withPoles) {
+  const g = new THREE.Group();
+  const matLine = new THREE.LineBasicMaterial({ color: meshColor, transparent: true, opacity: lineOpacity });
+  const matEq = new THREE.LineBasicMaterial({ color: meshColor, transparent: true, opacity: 0.95 });
+  for (let m = 0; m < 12; m++) {
+    const lon = (m / 12) * Math.PI * 2;
+    const pts = [];
+    for (let i = 0; i <= SEG; i++) {
+      const lat = -Math.PI / 2 + (i / SEG) * Math.PI;
+      pts.push(new THREE.Vector3(
+        R * Math.cos(lat) * Math.cos(lon),
+        R * Math.sin(lat),
+        R * Math.cos(lat) * Math.sin(lon)
+      ));
+    }
+    g.add(makeLine(pts, matLine));
+  }
+  for (let p = -75; p <= 75; p += 15) {
+    const lat = (p / 180) * Math.PI;
+    const y = R * Math.sin(lat);
+    const rad = R * Math.cos(lat);
+    const pts = [];
+    for (let i = 0; i < SEG; i++) {
+      const lon = (i / SEG) * Math.PI * 2;
+      pts.push(new THREE.Vector3(rad * Math.cos(lon), y, rad * Math.sin(lon)));
+    }
+    g.add(makeLoop(pts, p === 0 ? matEq : matLine));
+  }
+  if (withPoles) {
+    const poleMat = new THREE.PointsMaterial({ color: meshColor, size: 0.09, sizeAttenuation: true });
+    g.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, R, 0), new THREE.Vector3(0, -R, 0)
+    ]), poleMat));
+  }
+  return g;
+}
+
+const innerGlobe = makeGlobe(1.5, eqColor, 0.5, true);
+const midGlobe = makeGlobe(1.95, midColor, 0.4, true);
+const outerGlobe = makeGlobe(2.4, outerColor, 0.32, true);
+
+const d2r = THREE.MathUtils.degToRad;
+innerGlobe.rotation.set(0, 0, 0);
+midGlobe.rotation.set(d2r(18), 0, d2r(72));
+outerGlobe.rotation.set(d2r(64), 0, d2r(-38));
+
+scene.add(innerGlobe);
+scene.add(midGlobe);
+scene.add(outerGlobe);
+
+const shells = [
+  { r: 1.5, c: eqColor, rot: innerGlobe.rotation },
+  { r: 1.95, c: midColor, rot: midGlobe.rotation },
+  { r: 2.4, c: outerColor, rot: outerGlobe.rotation }
+];
+
+function gradSeg(a, b, ca, cb, opacity) {
+  const STEPS = 24;
+  const pos = [], col = [], tmp = new THREE.Color();
+  for (let i = 0; i <= STEPS; i++) {
+    const t = i / STEPS;
+    const p = a.clone().lerp(b, t);
+    pos.push(p.x, p.y, p.z);
+    tmp.copy(ca).lerp(cb, t);
+    col.push(tmp.r, tmp.g, tmp.b);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return new THREE.Line(geo, new THREE.LineBasicMaterial({
+    vertexColors: true, transparent: true, opacity: opacity }));
+}
+
+const MERID = 6;
+function meridianNormals(rot) {
+  const q = new THREE.Quaternion().setFromEuler(rot);
+  const out = [];
+  for (let m = 0; m < MERID; m++) {
+    const lon = (m / MERID) * Math.PI * 2;
+    out.push(new THREE.Vector3(Math.sin(lon), 0, -Math.cos(lon)).applyQuaternion(q));
+  }
+  return out;
+}
+function overlapDirs(rotA, rotB) {
+  const nA = meridianNormals(rotA), nB = meridianNormals(rotB), dirs = [];
+  for (const a of nA) for (const b of nB) {
+    const d = new THREE.Vector3().crossVectors(a, b);
+    if (d.lengthSq() < 1e-5) continue;
+    d.normalize();
+    if (d.y < 0) d.negate();
+    dirs.push(d);
+  }
+  return dirs;
+}
+
+const connectors = new THREE.Group();
+for (let i = 0; i < shells.length - 1; i++) {
+  for (let j = i + 1; j < shells.length; j++) {
+    for (const d of overlapDirs(shells[i].rot, shells[j].rot)) {
+      connectors.add(gradSeg(
+        d.clone().multiplyScalar(shells[i].r),
+        d.clone().multiplyScalar(shells[j].r),
+        shells[i].c, shells[j].c, 0.72));
+    }
+  }
+}
+scene.add(connectors);
+
+function onResize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+window.addEventListener('resize', onResize);
+
+(function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+})();
+</script>
+</body>
+</html>

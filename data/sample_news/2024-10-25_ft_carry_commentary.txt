@@ -1,0 +1,13 @@
+[SYNTHETIC-FIXTURE] Generated test data authored for this repository. Not a real publication, not real user posts, and not affiliated with, endorsed by, or sourced from any organisation named below. See data/README.md.
+
+FINANCIAL TIMES — Late October 2024 — Markets Commentary
+
+The renewed strength of the yen and the sharp move higher in Japanese government bond yields have reignited fears of a broader unwind of carry-trade positions, with potentially significant implications for risk assets globally.
+
+While most observers expect the Bank of Japan to maintain a cautious approach to policy normalisation, the market is increasingly pricing in scenarios in which Japanese yields drift meaningfully higher over the coming quarters. Such a move would compress the rate differential that has supported years of yen-funded leveraged trades and could lead to forced selling across crowded positions.
+
+Corporate borrowers with significant 2026 debt maturities are facing a noticeably less hospitable funding environment. Investment-grade spreads have widened modestly, but the move in high-yield has been more pronounced, and several leveraged issuers have either delayed or restructured planned bond offerings.
+
+For now, equity markets have remained relatively resilient, though sector rotation has been pronounced. Defensive sectors have outperformed, while highly leveraged cyclicals have come under pressure. Investors appear to be repositioning portfolios for a more challenging macroeconomic environment, with elevated attention to balance-sheet quality.
+
+The broader question is whether this represents a healthy repricing or the early stages of a more disorderly adjustment. Historical analogues are scarce, but the combination of currency, rates, and credit moving together is a pattern that has preceded broader stress events in the past.

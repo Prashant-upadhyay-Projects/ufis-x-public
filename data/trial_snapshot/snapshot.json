@@ -1,0 +1,97 @@
+{
+  "as_of": "2024-08-05",
+  "label": "Yen Carry Unwind — Nikkei -12.4% (Black Monday 2.0)",
+  "provenance": "Historical reference snapshot. Values are approximate published market levels from major news wires on August 5, 2024 and are intended for offline verification of the structured pipe. Replace with live FRED+yfinance fetch for any actual analysis.",
+  "macro_state": {
+    "macro_regime": "carry_unwind",
+    "carry_stress_score": 0.875,
+    "carry_stress_components": {
+      "yen": 1.0,
+      "jp_yield": 0.5,
+      "vix": 1.0,
+      "rate_diff": 1.0
+    },
+    "usdjpy": 144.6,
+    "vix": 38.6,
+    "jp_10y_yield": 1.045,
+    "us_10y_yield": 3.78,
+    "us_jp_rate_differential": 2.735,
+    "jpy_30d_chg": -0.095,
+    "jpy_vol_30d": 0.13,
+    "rate_diff_velocity_bps": -57.0,
+    "jgb_velocity": -0.02,
+    "asof": "2024-08-05T16:00:00+00:00"
+  },
+  "releases": [
+    {
+      "name": "US CPI YoY (%)",
+      "actual": 3.0,
+      "consensus": 3.3,
+      "rolling_std": 0.25,
+      "is_policy": false,
+      "revision": 0.0
+    },
+    {
+      "name": "Japan CPI YoY (%)",
+      "actual": 2.8,
+      "consensus": 2.5,
+      "rolling_std": 0.2,
+      "is_policy": false,
+      "revision": 0.0
+    },
+    {
+      "name": "US 10Y Yield (%)",
+      "actual": 3.78,
+      "consensus": 4.25,
+      "rolling_std": 0.15,
+      "is_policy": false,
+      "revision": 0.0
+    },
+    {
+      "name": "Japan 10Y Yield (%)",
+      "actual": 1.045,
+      "consensus": 0.95,
+      "rolling_std": 0.08,
+      "is_policy": false,
+      "revision": 0.0
+    },
+    {
+      "name": "Fed Funds Upper (%)",
+      "actual": 5.50,
+      "consensus": 5.50,
+      "rolling_std": 0.10,
+      "is_policy": true,
+      "revision": 0.0
+    },
+    {
+      "name": "BoJ Short Rate (%)",
+      "actual": 0.25,
+      "consensus": 0.10,
+      "rolling_std": 0.05,
+      "is_policy": true,
+      "revision": 0.0
+    },
+    {
+      "name": "US Non-Farm Payrolls",
+      "actual": 114.0,
+      "consensus": 175.0,
+      "rolling_std": 35.0,
+      "is_policy": false,
+      "revision": -27.0
+    }
+  ],
+  "yields": [
+    {
+      "tenor": "US 10Y",
+      "observed": 3.78,
+      "expected": 4.25,
+      "rolling_std": 0.15
+    },
+    {
+      "tenor": "JP 10Y",
+      "observed": 1.045,
+      "expected": 0.95,
+      "rolling_std": 0.08
+    }
+  ]
+}

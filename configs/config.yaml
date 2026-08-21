@@ -1,0 +1,139 @@
+# =============================================================================
+# UFIS-X (public build) — Configuration
+# =============================================================================
+# Secrets (API keys) live in .env and are loaded at runtime — never hardcode.
+#
+# ⚠ CALIBRATION IS NOT INCLUDED IN THE PUBLIC BUILD.
+#
+# Every threshold below is a STARTING POINT chosen to be readable and to make
+# the system run, not a calibrated value. The private build's numbers were
+# fitted against labelled historical events; publishing them would be handing
+# over the answer to the part that actually takes work, and — more practically
+# — they would be wrong for your market anyway.
+#
+# Calibrate before believing any output:
+#
+#   python -m src.monitoring.runner --force --market japan|uk
+#
+# That reports, for each threshold, what fraction of recent days it fires on.
+# A threshold that fires on ~every day or on no day carries no information,
+# however sensible its number looks. This is not hypothetical: the private
+# build's own Japan thresholds are currently STALE by exactly this test, and
+# that is recorded in docs/KNOWN_LIMITATIONS.md rather than hidden.
+#
+# Consider relative (rolling-percentile) thresholds instead of absolute ones.
+# They cannot go stale — see docs/UK_PORT.md for the measured comparison, and
+# for the cost that choice carries.
+# =============================================================================
+
+project:
+  name: ufis_x
+  version: "4.0.0-public"
+  description: "Macro-regime intelligence for front-office decision support"
+
+# -- Markets ----------------------------------------------------------------
+# Which MarketProfile the system serves by default, and whether cross-market
+# contagion is live. See src/markets/profile.py and src/markets/contagion.py.
+market:
+  # Explicit on purpose: a default that comes from a fallback is a property of
+  # the fallback, not a decision. Every entry point also takes --market.
+  default: japan
+
+  # Japan -> UK contagion. OFF, and it should stay off unless your own A/B
+  # earns it (tools/contagion_ab.py). In the private build this was built,
+  # measured, and left disabled: +5 crisis days for +7 false positives,
+  # because Japanese stress is concurrent with UK stress rather than leading
+  # it. See docs/KNOWN_LIMITATIONS.md §2.4.
+  contagion_enabled: false
+
+# -- Paths (relative to project root) ---------------------------------------
+paths:
+  data_raw: "data/raw"
+  data_processed: "data/processed"
+  data_features: "data/features"
+  data_embeddings: "data/embeddings"
+  artifacts: "artifacts"
+  models: "artifacts/models"
+  reports: "reports"
+  mlruns: "mlruns"
+  logs: "logs"
+
+# -- Logging ---------------------------------------------------------------
+logging:
+  level: INFO
+  format: "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
+  log_to_file: true
+  log_file: "logs/ufis_x.log"
+
+# -- Data ingestion --------------------------------------------------------
+ingestion:
+  yfinance:
+    tickers_macro: ["^TNX", "JPY=X", "^VIX", "DX-Y.NYB", "GC=F", "CL=F"]
+    tickers_jp_equity: ["7203.T", "6758.T", "9984.T", "8306.T", "6954.T"]
+    tickers_us_equity: ["SPY", "QQQ", "TLT", "XLF", "XLE", "XLK", "XLV", "XLY", "XLP", "XLU", "XLI", "XLB", "XLRE"]
+    lookback_days: 730
+  fred:
+    series:
+      us_10yr: "DGS10"
+      us_fed_funds: "DFF"
+      jp_10yr: "IRLTLT01JPM156N"
+      us_cpi: "CPIAUCSL"
+      jp_cpi: "JPNCPIALLMINMEI"
+      vix: "VIXCLS"
+      ted_spread: "TEDRATE"
+      # NOTE: UK Bank Rate `BOERUKM` is DEAD — frozen since January 2017 at
+      # 0.25% while the real rate moved to ~4%. Use SONIA (`IUDSOIA`) instead.
+      # Left documented rather than deleted because a dead series that still
+      # returns data is the most dangerous kind: nothing raises.
+      uk_overnight_rate: "IUDSOIA"
+  cache:
+    enabled: true
+    ttl_hours: 24
+
+# -- Macro Engine ----------------------------------------------------------
+# ⚠ EXAMPLE VALUES — NOT CALIBRATED. See the header note.
+macro_engine:
+  regimes:
+    - carry_on
+    - carry_stress
+    - carry_unwind
+    - fiscal_crisis
+  thresholds:
+    # rate_diff = US 10yr - JP 10yr (basis points)
+    rate_diff_compression_pct: 0.15       # narrowing >15% in 30d -> stress
+    # Home-currency 30-day pct change (sign convention is per market profile)
+    jpy_appreciation_30d: -0.04
+    jpy_appreciation_30d_crisis: -0.08
+    # Sovereign 10yr yield, percent — absolute levels age badly, see header
+    jgb_10yr_spike_pct: 1.5
+    jgb_10yr_crisis_pct: 2.5
+    # Volatility index
+    vix_stress: 25
+    vix_unwind: 35
+    vix_crisis: 50
+  rolling_windows:
+    short: 5
+    medium: 30
+    long: 90
+
+# -- Adaptive Context Layer ------------------------------------------------
+# ⚠ EXAMPLE VALUES — NOT CALIBRATED.
+# How far decision thresholds move in each regime. These are the numbers that
+# convert a regime label into an actual change in behaviour, so they deserve
+# more scrutiny than any other block in this file: too small and the system is
+# decorative, too large and it will trade on its own noise.
+acl:
+  supported_modes:
+    - investment_management
+  threshold_adjustments:
+    carry_on:        {tighten: 0.00, defensive_tilt: 0.00, discount_rate_add: 0.000}
+    carry_stress:    {tighten: 0.05, defensive_tilt: 0.05, discount_rate_add: 0.010}
+    carry_unwind:    {tighten: 0.10, defensive_tilt: 0.15, discount_rate_add: 0.030}
+    fiscal_crisis:   {tighten: 0.15, defensive_tilt: 0.25, discount_rate_add: 0.050}
+
+# -- Governance ------------------------------------------------------------
+governance:
+  mlflow_tracking_uri: "file:./mlruns"
+  experiment_name: "ufis_x_public"
+  drift_check_frequency_days: 7
+  calibration_bins: 10

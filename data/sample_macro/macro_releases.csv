@@ -1,0 +1,6 @@
+name,actual,consensus,rolling_std,is_policy,revision
+US CPI YoY,3.7,3.2,0.2,false,0.1
+US NFP,165000,210000,40000,false,-15000
+BoJ Rate Decision,0.50,0.25,0.10,true,0.0
+Japan 10Y Auction Yield,1.45,1.20,0.10,false,0.0
+US GDP QoQ,2.1,2.5,0.4,false,-0.3

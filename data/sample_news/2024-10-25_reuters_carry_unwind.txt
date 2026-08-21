@@ -1,0 +1,13 @@
+[SYNTHETIC-FIXTURE] Generated test data authored for this repository. Not a real publication, not real user posts, and not affiliated with, endorsed by, or sourced from any organisation named below. See data/README.md.
+
+REUTERS — Late October 2024 — Markets
+
+Asian markets came under renewed pressure overnight as the yen extended its rally against the dollar, raising fresh concerns about a disorderly unwind of the global carry trade. Japanese government bond yields rose sharply, with the 10-year JGB yield reaching levels last seen during the 2008 financial crisis.
+
+Analysts at major investment banks warned that the combination of rising Japanese yields, currency volatility, and tighter global credit conditions could trigger forced deleveraging across leveraged investors. The VIX traded above 30 for the first time in over a year, reflecting elevated uncertainty.
+
+Several corporate issuers have postponed planned bond offerings, citing market conditions. Spreads on high-yield credit widened materially during the session, with refinancing concerns mounting for companies facing 2026 debt maturities.
+
+"This is starting to feel uncomfortably familiar," said one fixed-income portfolio manager. "The combination of currency, rates, and credit moving in the same direction is exactly the kind of correlated stress that leads to a much more difficult environment."
+
+The Bank of Japan declined to comment on currency movements but is widely expected to maintain its current policy stance at its upcoming meeting, despite pressure on the yen.
