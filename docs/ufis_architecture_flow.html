@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UFIS — architecture: data and decision flow</title>
+<title>UFIS-X public build: architecture, data and decision flow</title>
 <style>
   :root{ --bg:#faf9f6; --text:#1a1a18; --text2:#605f59; --text3:#9a988f;
          --border:rgba(0,0,0,0.12); --chip:#f1efe8; }
@@ -17,26 +17,27 @@
   h2.master{border-top:2px solid var(--text3)}
   .cap{font-size:13px;color:var(--text2);margin:0 0 10px}
   .lead{font-size:13.5px;color:var(--text2);margin:0 0 12px}
-  .tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 9px;
-    border-radius:7px;background:var(--chip);color:var(--text2);margin-left:8px;vertical-align:2px}
   .legend{font-size:12.5px;color:var(--text2);line-height:1.8;
     border-bottom:0.5px solid var(--border);padding-bottom:14px;margin-bottom:6px}
   .gen{font-size:12px;color:var(--text3);margin-top:36px;padding-top:12px;
     border-top:0.5px solid var(--border)}
+  ul.list{font-size:13.5px;color:var(--text2);line-height:1.7}
   code{background:var(--chip);padding:1px 5px;border-radius:4px;font-size:12px}
   .mermaid{font-size:14px;margin:6px 0 4px}
 </style></head><body><div class="wrap">
 
-<h1>UFIS — architecture: data and decision flow</h1><p class='cap'>the orientation view — one node per layer, plus the loops that close the system</p>
+<h1>UFIS-X public build: architecture, data and decision flow</h1><p class='cap'>the orientation view: one node per layer, Tempo wrapping the brains and fusion, and the loops that close the system</p>
 <div class="legend">
-  Shapes — <code>&#9109;</code> data store · <code>&#9186;</code> process ·
+  Shapes: <code>&#9109;</code> data store · <code>&#9186;</code> process ·
   <code>&#11040;</code> engine/model · <code>&#9671;</code> decision ·
   <code>&#9634;</code> state object · <code>&#9707;</code> output ·
-  <code>&#9187;</code> dashed = open gateway<br>
-  Colours — grey data/governance · blue numerical · purple narrative ·
-  teal fusion · green product · pink memory<br>
-  Status — solid = built and live · <b>amber dashed = genuinely unbuilt</b> ·
-  <b>grey dashed = built and measured, deliberately switched off</b>
+  <code>&#9187;</code> dashed = not live<br>
+  Colours: grey data and governance · blue numerical · purple narrative ·
+  indigo Tempo governor · teal fusion · green product · pink memory<br>
+  Status: solid = built and live · <b>amber dashed = genuinely unbuilt</b> ·
+  <b>grey dashed = built and measured, deliberately switched off</b><br>
+  Arrows: thin = data · <b>thick = Tempo's control flow</b>, which lanes it runs in
+  order and then its call into fusion. Tempo is the outermost call; fusion runs inside it.
 </div>
 <h2>Layer flow</h2>
 <pre class="mermaid">
@@ -46,20 +47,27 @@ flowchart TD
   classDef num fill:#e6f1fb,stroke:#185fa5,color:#0c447c;
   classDef narr fill:#eeedfe,stroke:#534ab7,color:#3c3489;
   classDef fuse fill:#e1f5ee,stroke:#0f6e56,color:#085041;
+  classDef tempo fill:#e8eaf6,stroke:#3949ab,color:#1a237e,stroke-width:2px;
   classDef prod fill:#eaf3de,stroke:#3b6d11,color:#27500a;
   classDef gov fill:#f1efe8,stroke:#9a988f,color:#444441;
   classDef mem fill:#fbeaf0,stroke:#d4537e,color:#72243e;
   classDef open fill:#faeeda,stroke:#854f0b,color:#633806,stroke-dasharray:5 4;
   classDef gated fill:#eeeeec,stroke:#6b6b66,color:#3f3f3b,stroke-dasharray:2 3;
-  S_markets["<b>0 · market profiles</b><br/>the single binding point — engine stays generic"]
+  S_entry["<b>E · entry points</b><br/>the daily product, and a fully-live path"]
+  S_markets["<b>0 · market profiles</b><br/>the single binding point; the engine stays generic"]
   S_data["<b>1 · live data sources</b><br/>real feeds; validation paths refuse synthetic data"]
   S_ingest["<b>2 · ingestion and features</b><br/>de-staling and the walk-forward discipline"]
-  S_numbrain["<b>3a · numerical brain</b><br/>corroboration-gated regime classifier"]
-  S_narrbrain["<b>3b · narrative brain</b><br/>six information-friction engines"]
-  S_fusion["<b>4 · fusion and governance</b><br/>the only point where the brains meet"]
   S_product["<b>5 · product surface</b><br/>five per-market pillars to a sized, hedged book"]
-  S_learn["<b>6 · learning and governance</b><br/>outcomes become evidence"]
-  S_memory["<b>7 · agent memory layer</b><br/>built — geometry admitted as a risk lens only"]
+  S_learn["<b>6 · learning and governance</b><br/>every run recorded; outcomes become evidence"]
+  S_memory["<b>7 · agent memory layer</b><br/>geometry admitted as a risk lens only"]
+  subgraph TEMPO_RUN["tempo.run(): the governor wraps both brains and fusion"]
+    S_tempo["<b>G · Tempo governor</b><br/>the outermost call: lanes run inside it, then fusion"]
+    S_numbrain["<b>3a · numerical brain</b><br/>corroboration-gated regime classifier"]
+    S_narrbrain["<b>3b · narrative brain</b><br/>six information-friction engines"]
+    S_fusion["<b>4 · fusion</b><br/>the only point where the brains meet, called by Tempo"]
+  end
+  style TEMPO_RUN fill:#f3f4fb,stroke:#3949ab,stroke-width:1.5px,color:#1a237e
+  S_entry --> S_tempo
   S_markets --> S_ingest
   S_markets --> S_numbrain
   S_data --> S_ingest
@@ -69,13 +77,18 @@ flowchart TD
   S_narrbrain --> S_fusion
   S_fusion --> S_product
   S_product --> S_learn
+  S_tempo ==>|"runs lanes, cheapest first"| S_numbrain
+  S_tempo ==>|"within budget"| S_narrbrain
+  S_tempo ==>|"then calls fuse()"| S_fusion
   S_product -.->|"episode written"| S_memory
   S_memory -.->|"recalled analogue + concentration risk"| S_product
   S_learn -.->|"realised outcomes"| S_memory
-  S_learn -.->|"learned weights — open gateway"| S_fusion
+  S_learn -.->|"learned weights: open gateway"| S_fusion
+  class S_entry gov;
   class S_markets fuse;
   class S_data src;
   class S_ingest num;
+  class S_tempo tempo;
   class S_numbrain num;
   class S_narrbrain narr;
   class S_fusion fuse;
@@ -84,9 +97,10 @@ flowchart TD
   class S_memory mem;
 </pre>
 
-<p class="gen">Generated from <code>tools/system_map.py</code> on 2026-08-01 by
-<code>python tools/generate_visuals.py</code> — do not hand-edit; change the map and regenerate.
-9 layers · 43 built components · 1 built-but-gated · 5 open gateways.</p>
+
+<p class="gen">Generated from <code>tools/system_map.py</code> on 2026-11-30 by
+<code>python tools/generate_visuals.py</code>. Do not hand-edit; change the map and regenerate.
+11 layers · 48 built components · 1 built-but-gated · 5 open gateways.</p>
 </div>
 <script type="module">
   import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';

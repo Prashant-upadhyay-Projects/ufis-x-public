@@ -12,6 +12,33 @@ file is the canonical "current progressions" reference; the other docs link here
 
 ---
 
+## 2026-11-30: Public build diagrams redrawn in the order the code runs
+
+- **Tempo was drawn in the wrong place.** `tempo.run()` is the outermost call:
+  it runs the numerical, macro-surprise and narrative lanes and only then calls
+  `fusion.fuse()`. The README drew fusion first and Tempo after it, and the
+  generated pages put Tempo beside the context layer with no edge to the lanes it
+  gates. The README flow is redrawn, and `tools/system_map.py` now gives Tempo
+  its own layer with its control flow drawn as thick edges, separate from data.
+- **The diagrams now describe this build.** They were renders of the full
+  build's map. `tools/system_map.py` is now scoped to what ships here: 11
+  layers, 48 built, 1 gated, 5 open gateways, with official daily long rates
+  (keyless from the Ministry of Finance and the Bank of England) listed as an
+  open gateway, and `python -m src.live` drawn as calling the brains directly
+  and writing no run files, which is what it does.
+- **`docs/ARCHITECTURE.md` rewritten** against that map. It documented
+  `python -m src.main`, which this build does not ship, and listed seven open
+  gateways, two of them already built.
+- `ufis_terminal_mockup.html` and the static `memory_sphere.html` carry a
+  superseded banner.
+- `tools/generate_visuals.py` put a backslash inside an f-string expression, a
+  SyntaxError before Python 3.12 although the build declares `>=3.10`. Fixed.
+- **Known, not yet fixed:** the test suite writes into the working tree (a run
+  directory, audit rows, the memory store, caches marked synthetic). All of it is
+  gitignored.
+
+---
+
 ## 2026-08-21 — Release preparation: corpus provenance, analogue crowding closed, limitations register
 
 Preparing the repository for release. Three substantive changes, plus the

@@ -1,7 +1,7 @@
 """
 Bind the memory sphere to real episodes.
 
-Regenerates `docs/memory_sphere.html` with the live store inlined, so the
+Regenerates `docs/memory_sphere_live.html` with the live store inlined, so the
 geometry stops being an illustration and becomes a readout:
 
     shell (radius)  permanence tier — core / mid / outer

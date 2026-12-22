@@ -164,23 +164,29 @@ If you take nothing else from this repository:
 ```
                     fixed snapshot  ·  or live FRED + yfinance + RSS
                                     │
-                ┌───────────────────┴───────────────────┐
-                ▼                                       ▼
-      Numerical brain                           Narrative brain
-      regime classifier                    6 information-friction engines
-      (4 canonical severities)                  → friction index
-                └───────────────────┬───────────────────┘
                                     ▼
-                          Fusion / Adaptive Context
-                    regime nudge + threshold tightening
-                                    ▼
-                            Tempo governor
-                     picks tier, gates lanes on budget
+ ┌─────────────────────── Tempo governor: tempo.run() ───────────────────────┐
+ │  classifies the request (stakes x time) into FAST / STANDARD / DEEP,      │
+ │  then runs the lanes one at a time, cheapest first, within the budget:    │
+ │                                                                           │
+ │    lane 1  Numerical brain        regime classifier, 4 severities         │
+ │    lane 2  Macro surprise         actual vs trailing-mean releases        │
+ │    lane 3  Narrative brain        information-friction engines            │
+ │    lane 4  FinBERT / LLM deepen   chosen on DEEP; execution not wired     │
+ │                                                                           │
+ │  and only then calls fusion: the Adaptive Context Layer                   │
+ │  (regime nudge + threshold tightening), where the brains first meet       │
+ └───────────────────────────────────────────────────────────────────────────┘
+                                    │
                                     ▼
                    Briefing: 5 pillars · sized book
                    memory analogues · concentration risk
                           · thesis A/B · audit row
 ```
+
+Tempo is the outermost call; fusion runs inside it (`src/tempo.py`). An
+earlier version of this diagram drew Tempo after fusion, which had the order
+backwards.
 
 **Canonical severities.** The engine keys everything on
 `carry_on` / `carry_stress` / `carry_unwind` / `fiscal_crisis` as severity
